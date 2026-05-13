@@ -9,7 +9,9 @@ import android.widget.TextView;
 
 import com.appstronautstudios.generalutils.Boxer;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import de.hdodenhof.circleimageview.CircleImageView;
 
@@ -41,30 +43,10 @@ public class HorizontalDotGraph extends LinearLayout {
     }
 
     private void configureWithData(HashMap<String, Integer> dotCounts, int dotBest, int dotWorst) {
-        // generate the colour set to use. Allow best to be lower than worst
-        int[] colourSet = HBGUtils.generateRainbowGradient(Color.RED, Color.GREEN, Math.abs(dotBest - dotWorst) + 1);
+        // 1. Generate the base rainbow gradient
+        int[] colours = HBGUtils.generateRainbowGradient(Color.RED, Color.GREEN, Math.abs(dotBest - dotWorst) + 1);
 
-        configureWithData(colourSet, dotCounts, dotBest, dotWorst);
-    }
-
-    private void configureWithData(int[] colours, HashMap<String, Integer> dotCounts, int dotBest, int dotWorst) {
-        LayoutParams params = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
-        LinearLayout container = (LinearLayout) inflate(getContext(), R.layout.view_horizontal_dot_breakdown, null);
-        container.setLayoutParams(params);
-
-        TextView emptyTextTV = container.findViewById(R.id.no_data_tv);
-
-        addView(container);
-
-        // safety
-        if (dotCounts == null || dotCounts.isEmpty()) {
-            // show no data view
-            emptyTextTV.setVisibility(View.VISIBLE);
-        } else {
-            emptyTextTV.setVisibility(View.GONE);
-        }
-
-        // if best is LOWER than worst reverse colour array
+        // 2. Handle the dotBest < dotWorst logic (Reversing the rainbow)
         int[] finalColours;
         if (dotBest < dotWorst) {
             int[] reversed = new int[colours.length];
@@ -76,21 +58,48 @@ public class HorizontalDotGraph extends LinearLayout {
             finalColours = colours;
         }
 
-        int index = 1;
+        // 3. Convert to BarSegments using the correctly oriented colors
+        ArrayList<GraphSegment> segments = new ArrayList<>();
         for (String key : dotCounts.keySet()) {
             int dotValue = Boxer.unbox(dotCounts.get(key));
-            // create legend segment with colour, title and percent
+
+            // Safety check to prevent IndexOutOfBounds if dotValue is outside the best/worst range
+            int colorIndex = Math.min(Math.max(dotValue, 0), finalColours.length - 1);
+
+            segments.add(new GraphSegment(key, dotValue, finalColours[colorIndex]));
+        }
+
+        configureWithData(segments);
+    }
+
+    private void configureWithData(List<GraphSegment> segments) {
+        LayoutParams params = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+        LinearLayout container = (LinearLayout) inflate(getContext(), R.layout.view_horizontal_dot_breakdown, null);
+        container.setLayoutParams(params);
+
+        TextView emptyTextTV = container.findViewById(R.id.no_data_tv);
+        addView(container);
+
+        if (segments == null || segments.isEmpty()) {
+            emptyTextTV.setVisibility(View.VISIBLE);
+        } else {
+            emptyTextTV.setVisibility(View.GONE);
+        }
+
+        int index = 1;
+        for (GraphSegment segment : segments) {
             View legendSegment = inflate(getContext(), R.layout.view_type_dot_cell, null);
             CircleImageView typeLegend = legendSegment.findViewById(R.id.type_legend);
             TextView typeTitle = legendSegment.findViewById(R.id.type_title);
             TextView typeValue = legendSegment.findViewById(R.id.type_value);
-            typeLegend.setImageDrawable(new ColorDrawable(finalColours[dotValue]));
 
-            typeTitle.setText(index + ". " + key);
-            typeValue.setText(dotValue + "");
+            // Use the color already baked into the segment
+            typeLegend.setImageDrawable(new ColorDrawable(segment.colour()));
+
+            typeTitle.setText(index + ". " + segment.label());
+            typeValue.setText(String.valueOf(segment.value()));
 
             index++;
-
             container.addView(legendSegment);
         }
     }

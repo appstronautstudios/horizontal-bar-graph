@@ -16,8 +16,6 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 import de.hdodenhof.circleimageview.CircleImageView;
 
@@ -27,19 +25,53 @@ public class HorizontalBarGraph extends LinearLayout {
         super(context);
     }
 
+    /**
+     * @param context   context
+     * @param barCounts key/value pairs of segment titles and their counts
+     */
     public HorizontalBarGraph(Context context, HashMap<String, Integer> barCounts) {
         super(context);
 
-        configureWithData(AppstronautUtils.getColourSet(null, barCounts.size(), true), barCounts);
+        int[] colourSet = AppstronautUtils.getColourSet(null, barCounts.size(), true);
+        ArrayList<GraphSegment> segments = new ArrayList<>();
+        int i = 0;
+        for (String key : barCounts.keySet()) {
+            segments.add(new GraphSegment(key, Boxer.unbox(barCounts.get(key)), colourSet[i]));
+            i++;
+        }
+        configureWithData(segments, -1);
     }
 
-    public HorizontalBarGraph(Context context, int[] colours, HashMap<String, Integer> barCounts) {
+    /**
+     * Create a HorizontalBarGraph with pre-defined segments each with their own name, colour and
+     * count
+     *
+     * @param context  context
+     * @param segments BarSegment components. Order does not matter - will be sorted
+     */
+    public HorizontalBarGraph(Context context, List<GraphSegment> segments) {
         super(context);
 
-        configureWithData(colours, barCounts);
+        configureWithData(segments, -1);
     }
 
-    private void configureWithData(int[] colours, HashMap<String, Integer> barCounts) {
+    /**
+     * Create a HorizontalBarGraph with pre-defined segments each with their own name, colour and
+     * count. This version provides a cutoff value. All segments with a value <= cutoff will not be
+     * graphed at all. This means graph segments will NOT add up to 100 if non-zero values are
+     * supplied. Future support of a grouped "other" section probably desirable for non-zero values
+     *
+     * @param context  context
+     * @param segments BarSegment components. Order does not matter - will be sorted
+     * @param cutoff   counts equal to or below this number will not be graphed
+     */
+    public HorizontalBarGraph(Context context, List<GraphSegment> segments, int cutoff) {
+        super(context);
+
+        configureWithData(segments, cutoff);
+    }
+
+    private void configureWithData(List<GraphSegment> segments, int cutoff) {
         LayoutParams params = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
         LinearLayout container = (LinearLayout) inflate(getContext(), R.layout.view_horizontal_bar_breakdown, null);
         container.setLayoutParams(params);
@@ -56,40 +88,39 @@ public class HorizontalBarGraph extends LinearLayout {
 
         // get total count for generating percentages
         int totalCount = 0;
-        for (Integer count : barCounts.values()) {
-            totalCount += Boxer.unbox(count);
+        for (GraphSegment segment : segments) {
+            totalCount += segment.value();
         }
 
-        Set<Map.Entry<String, Integer>> set = barCounts.entrySet();
-        List<Map.Entry<String, Integer>> list = new ArrayList<Map.Entry<String, Integer>>(set);
-        Collections.sort(list, new Comparator<Map.Entry<String, Integer>>() {
-            public int compare(Map.Entry<String, Integer> o1, Map.Entry<String, Integer> o2) {
-                int result = (o2.getValue()).compareTo(o1.getValue());
+        // sort segments by value first label second
+        Collections.sort(segments, new Comparator<GraphSegment>() {
+            @Override
+            public int compare(GraphSegment s1, GraphSegment s2) {
+                int result = Integer.compare(s2.value(), s1.value()); // Descending
                 if (result != 0) {
                     return result;
                 } else {
-                    return o1.getKey().compareTo(o2.getKey());
+                    return s1.label().compareTo(s2.label()); // Ascending Alpha
                 }
             }
         });
 
         // config
         if (totalCount > 0) {
-            int currentBar = 0;
-            for (Map.Entry<String, Integer> barKey : list) {
-                int count = barKey.getValue();
-                float percent = ((float) count / totalCount);
+            for (GraphSegment segment : segments) {
+                if (segment.value() <= cutoff)
+                    continue; // don't graph segments that are below cutoff
+
+                float percent = ((float) segment.value() / totalCount);
 
                 // scaled bar segment. Only add if has value
-                if (count > 0) {
-                    View barSegment = inflate(getContext(), R.layout.view_horizontal_bar_segment, null);
-                    barSegment.setLayoutParams(new TableRow.LayoutParams(0, TableRow.LayoutParams.WRAP_CONTENT, percent));
-                    barSegment.setBackground(new ColorDrawable(colours[currentBar]));
-                    barContainer.addView(barSegment);
-                }
+                if (segment.value() > 0) {
+                    View barView = inflate(getContext(), R.layout.view_horizontal_bar_segment, null);
+                    barView.setLayoutParams(new TableRow.LayoutParams(0, TableRow.LayoutParams.WRAP_CONTENT, percent));
+                    barView.setBackground(new ColorDrawable(segment.colour()));
+                    barContainer.addView(barView);
 
-                // spacer. Only add if has value
-                if (count > 0) {
+                    // spacer. Only add if has value
                     Space space = new Space(getContext());
                     space.setLayoutParams(new TableRow.LayoutParams(4, TableRow.LayoutParams.MATCH_PARENT));
                     barContainer.addView(space);
@@ -100,16 +131,11 @@ public class HorizontalBarGraph extends LinearLayout {
                 CircleImageView typeLegend = legendSegment.findViewById(R.id.type_legend);
                 TextView typeTitle = legendSegment.findViewById(R.id.type_title);
                 TextView typePercent = legendSegment.findViewById(R.id.type_percent);
-                typeLegend.setImageDrawable(new ColorDrawable(colours[currentBar]));
-                typeTitle.setText(barKey.getKey());
+
+                typeLegend.setImageDrawable(new ColorDrawable(segment.colour()));
+                typeTitle.setText(segment.label());
                 typePercent.setText(AppstronautUtils.getNumberString(percent * 100, 1, false) + "%");
                 legendContainer.addView(legendSegment);
-
-                // make sure we don't index out of bounds. Looping preferable to crash
-                currentBar++;
-                if (currentBar >= colours.length) {
-                    currentBar = 0;
-                }
             }
             emptyTextTV.setVisibility(View.GONE);
             barContainer.setVisibility(View.VISIBLE);

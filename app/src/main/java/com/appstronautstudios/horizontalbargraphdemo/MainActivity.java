@@ -2,14 +2,20 @@ package com.appstronautstudios.horizontalbargraphdemo;
 
 import android.graphics.Color;
 import android.os.Bundle;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.cardview.widget.CardView;
 
+import com.appstronautstudios.horizontalbargraph.GraphSegment;
 import com.appstronautstudios.horizontalbargraph.HorizontalBarGraph;
 import com.appstronautstudios.horizontalbargraph.HorizontalDotGraph;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Random;
 
@@ -29,23 +35,19 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void configure() {
+        LinearLayout testContainer = findViewById(R.id.test_container);
+        testContainer.removeAllViews();
+
         // bar chart with default colours
-        LinearLayout defaultLL = findViewById(R.id.default_colours);
-        defaultLL.removeAllViews();
         LinkedHashMap<String, Integer> fakeData1 = new LinkedHashMap<>();
         int numColours = new Random().nextInt(10) + 10;
         for (int j = 0; j < numColours; j++) {
             fakeData1.put(generateRandomWord(), new Random().nextInt(10));
         }
-        defaultLL.addView(new HorizontalBarGraph(MainActivity.this, fakeData1));
+        addGraphToContainer(testContainer, "Default Colours", new HorizontalBarGraph(this, fakeData1));
 
         // bar chart with custom colours
-        LinearLayout customLL = findViewById(R.id.custom_colours);
-        customLL.removeAllViews();
-        LinkedHashMap<String, Integer> fakeData2 = new LinkedHashMap<>();
-        for (int j = 0; j < 10; j++) {
-            fakeData2.put(generateRandomWord(), new Random().nextInt(10));
-        }
+        ArrayList<GraphSegment> segments = new ArrayList<>();
         int[] customColours = new int[]{
                 Color.parseColor("#f1ed92"),
                 Color.parseColor("#914b55"),
@@ -58,33 +60,61 @@ public class MainActivity extends AppCompatActivity {
                 Color.parseColor("#e4ddaa"),
                 Color.parseColor("#172717"),
                 Color.parseColor("#4137f9")};
-        customLL.addView(new HorizontalBarGraph(MainActivity.this, customColours, fakeData2));
+        for (int j = 0; j < 10; j++) {
+            segments.add(new GraphSegment(generateRandomWord(), new Random().nextInt(10), customColours[j]));
+        }
+        addGraphToContainer(testContainer, "Custom Colours", new HorizontalBarGraph(this, segments));
+
+        // bar chart with custom colours and cutoff
+        addGraphToContainer(testContainer, "Custom Colours (Cutoff > 3)", new HorizontalBarGraph(this, segments, 3));
 
         // dot chart with default colours
-        LinearLayout dotLL = findViewById(R.id.dot_default_colours);
-        dotLL.removeAllViews();
         LinkedHashMap<String, Integer> fakeDefaultDotData = new LinkedHashMap<>();
         int dotNumColours = new Random().nextInt(10) + 10;
         for (int j = 0; j < dotNumColours; j++) {
             fakeDefaultDotData.put(generateRandomWord(), new Random().nextInt(10));
         }
-        dotLL.addView(new HorizontalDotGraph(MainActivity.this, fakeDefaultDotData));
+        addGraphToContainer(testContainer, "Dot Graph Default", new HorizontalDotGraph(this, fakeDefaultDotData));
 
-        // dot chart with default colours
-        LinearLayout dotReversedLL = findViewById(R.id.dot_default_colours_reversed);
-        dotReversedLL.removeAllViews();
-        LinkedHashMap<String, Integer> fakeDefaultDotReversedData = new LinkedHashMap<>();
-        int dotNumReversedColours = new Random().nextInt(10) + 10;
-        for (int j = 0; j < dotNumReversedColours; j++) {
-            fakeDefaultDotReversedData.put(generateRandomWord(), new Random().nextInt(10));
-        }
-        dotReversedLL.addView(new HorizontalDotGraph(MainActivity.this, fakeDefaultDotReversedData, 0, 9));
+        // dot chart with default colours but limited range
+        addGraphToContainer(testContainer, "Dot Graph Limited Range (0-5)", new HorizontalDotGraph(this, fakeDefaultDotData, 5, 0));
+
+        // dot chart with default colours but limited range and reversed best
+        addGraphToContainer(testContainer, "Dot Graph Limited Range Reversed (5-0)", new HorizontalDotGraph(this, fakeDefaultDotData, 0, 5));
+    }
+
+    private void addGraphToContainer(LinearLayout container, String title, View graphView) {
+        CardView cardView = new CardView(this);
+        LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        cardParams.setMargins(24, 24, 24, 24);
+        cardView.setLayoutParams(cardParams);
+        cardView.setRadius(16f);
+        cardView.setCardElevation(8f);
+        cardView.setUseCompatPadding(true);
+
+        LinearLayout innerLayout = new LinearLayout(this);
+        innerLayout.setOrientation(LinearLayout.VERTICAL);
+        innerLayout.setPadding(32, 32, 32, 32);
+
+        TextView titleTv = new TextView(this);
+        titleTv.setText(title);
+        titleTv.setTextSize(18f);
+        titleTv.setPadding(0, 0, 0, 16);
+        titleTv.setTextColor(Color.BLACK);
+
+        innerLayout.addView(titleTv);
+        innerLayout.addView(graphView);
+        cardView.addView(innerLayout);
+        container.addView(cardView);
     }
 
     private static String generateRandomWord() {
         String randomString;
         Random random = new Random();
-        char[] word = new char[random.nextInt(8) + 3]; // words of length 3 through 10. (1 and 2 letter words are boring.)
+        char[] word = new char[random.nextInt(8) + 3];
         for (int j = 0; j < word.length; j++) {
             word[j] = (char) ('a' + random.nextInt(26));
         }
