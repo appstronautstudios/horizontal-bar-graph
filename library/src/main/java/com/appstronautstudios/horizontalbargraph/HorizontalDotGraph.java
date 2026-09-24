@@ -10,6 +10,8 @@ import android.widget.TextView;
 import com.appstronautstudios.generalutils.Boxer;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 
@@ -22,27 +24,42 @@ public class HorizontalDotGraph extends LinearLayout {
     }
 
     public HorizontalDotGraph(Context context, HashMap<String, Integer> dotCounts) {
+        this(context, dotCounts, false);
+    }
+
+    public HorizontalDotGraph(Context context, HashMap<String, Integer> dotCounts, boolean sortByValue) {
+        this(context, dotCounts, getBestValue(dotCounts), getWorstValue(dotCounts), sortByValue);
+    }
+
+    public HorizontalDotGraph(Context context, HashMap<String, Integer> dotCounts, int dotBest, int dotWorst) {
+        this(context, dotCounts, dotBest, dotWorst, false);
+    }
+
+    public HorizontalDotGraph(Context context, HashMap<String, Integer> dotCounts, int dotBest, int dotWorst, boolean sortByValue) {
         super(context);
 
-        // best and worst not supplied. Infer best and worst values from the hashset are the endpoints
+        configureWithData(dotCounts, dotBest, dotWorst, sortByValue);
+    }
+
+    private static int getBestValue(HashMap<String, Integer> dotCounts) {
         int bestValue = 0;
+        for (String key : dotCounts.keySet()) {
+            int value = Boxer.unbox(dotCounts.get(key));
+            if (value > bestValue) bestValue = value;
+        }
+        return bestValue;
+    }
+
+    private static int getWorstValue(HashMap<String, Integer> dotCounts) {
         int worstValue = 0;
         for (String key : dotCounts.keySet()) {
             int value = Boxer.unbox(dotCounts.get(key));
             if (value < worstValue) worstValue = value;
-            if (value > bestValue) bestValue = value;
         }
-
-        configureWithData(dotCounts, bestValue, worstValue);
+        return worstValue;
     }
 
-    public HorizontalDotGraph(Context context, HashMap<String, Integer> dotCounts, int dotBest, int dotWorst) {
-        super(context);
-
-        configureWithData(dotCounts, dotBest, dotWorst);
-    }
-
-    private void configureWithData(HashMap<String, Integer> dotCounts, int dotBest, int dotWorst) {
+    private void configureWithData(HashMap<String, Integer> dotCounts, int dotBest, int dotWorst, boolean sort) {
         // 1. Generate the base rainbow gradient
         int[] colours = HBGUtils.generateRainbowGradient(Color.RED, Color.GREEN, Math.abs(dotBest - dotWorst) + 1);
 
@@ -67,6 +84,17 @@ public class HorizontalDotGraph extends LinearLayout {
             int colorIndex = Math.min(Math.max(dotValue, 0), finalColours.length - 1);
 
             segments.add(new GraphSegment(key, dotValue, finalColours[colorIndex]));
+        }
+
+        // 4. Sort segments by value (descending) first, label (ascending) second
+        if (sort) {
+            Collections.sort(segments, new Comparator<GraphSegment>() {
+                @Override
+                public int compare(GraphSegment s1, GraphSegment s2) {
+                    int result = Integer.compare(s2.value(), s1.value()); // High to Low
+                    return (result != 0) ? result : s1.label().compareTo(s2.label());
+                }
+            });
         }
 
         configureWithData(segments);

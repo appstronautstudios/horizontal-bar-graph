@@ -30,6 +30,10 @@ public class HorizontalBarGraph extends LinearLayout {
      * @param barCounts key/value pairs of segment titles and their counts
      */
     public HorizontalBarGraph(Context context, HashMap<String, Integer> barCounts) {
+        this(context, barCounts, false, false, -1);
+    }
+
+    public HorizontalBarGraph(Context context, HashMap<String, Integer> barCounts, boolean showPercentInSegment, boolean showPercentInLegend, int valueMinimum) {
         super(context);
 
         int[] colourSet = AppstronautUtils.getColourSet(null, barCounts.size(), true);
@@ -39,7 +43,7 @@ public class HorizontalBarGraph extends LinearLayout {
             segments.add(new GraphSegment(key, Boxer.unbox(barCounts.get(key)), colourSet[i]));
             i++;
         }
-        configureWithData(segments, -1);
+        configureWithData(segments, showPercentInSegment, showPercentInLegend, valueMinimum);
     }
 
     /**
@@ -50,28 +54,20 @@ public class HorizontalBarGraph extends LinearLayout {
      * @param segments BarSegment components. Order does not matter - will be sorted
      */
     public HorizontalBarGraph(Context context, List<GraphSegment> segments) {
-        super(context);
-
-        configureWithData(segments, -1);
+        this(context, segments, -1);
     }
 
-    /**
-     * Create a HorizontalBarGraph with pre-defined segments each with their own name, colour and
-     * count. This version provides a cutoff value. All segments with a value <= cutoff will not be
-     * graphed at all. This means graph segments will NOT add up to 100 if non-zero values are
-     * supplied. Future support of a grouped "other" section probably desirable for non-zero values
-     *
-     * @param context  context
-     * @param segments BarSegment components. Order does not matter - will be sorted
-     * @param cutoff   counts equal to or below this number will not be graphed
-     */
-    public HorizontalBarGraph(Context context, List<GraphSegment> segments, int cutoff) {
-        super(context);
-
-        configureWithData(segments, cutoff);
+    public HorizontalBarGraph(Context context, List<GraphSegment> segments, int valueMinimum) {
+        this(context, segments, false, false, valueMinimum);
     }
 
-    private void configureWithData(List<GraphSegment> segments, int cutoff) {
+    public HorizontalBarGraph(Context context, List<GraphSegment> segments, boolean showValueAsPercent, boolean showValueInSegment, int valueMinimum) {
+        super(context);
+
+        configureWithData(segments, showValueAsPercent, showValueInSegment, valueMinimum);
+    }
+
+    private void configureWithData(List<GraphSegment> segments, boolean showValueAsPercent, boolean showValueInSegment, int valueMinimum) {
         LayoutParams params = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
         LinearLayout container = (LinearLayout) inflate(getContext(), R.layout.view_horizontal_bar_breakdown, null);
         container.setLayoutParams(params);
@@ -108,16 +104,21 @@ public class HorizontalBarGraph extends LinearLayout {
         // config
         if (totalCount > 0) {
             for (GraphSegment segment : segments) {
-                if (segment.value() <= cutoff)
+                if (segment.value() <= valueMinimum)
                     continue; // don't graph segments that are below cutoff
 
                 float percent = ((float) segment.value() / totalCount);
+                String percentString = AppstronautUtils.getNumberString(percent * 100, 1, false) + "%";
+                String countString = String.valueOf(segment.value());
 
                 // scaled bar segment. Only add if has value
                 if (segment.value() > 0) {
-                    View barView = inflate(getContext(), R.layout.view_horizontal_bar_segment, null);
-                    barView.setLayoutParams(new TableRow.LayoutParams(0, TableRow.LayoutParams.WRAP_CONTENT, percent));
+                    TextView barView = (TextView) inflate(getContext(), R.layout.view_horizontal_bar_segment, null);
+                    barView.setLayoutParams(new TableRow.LayoutParams(0, TableRow.LayoutParams.MATCH_PARENT, percent));
                     barView.setBackground(new ColorDrawable(segment.colour()));
+                    if (showValueInSegment) {
+                        barView.setText(showValueAsPercent ? percentString : countString);
+                    }
                     barContainer.addView(barView);
 
                     // spacer. Only add if has value
@@ -134,7 +135,7 @@ public class HorizontalBarGraph extends LinearLayout {
 
                 typeLegend.setImageDrawable(new ColorDrawable(segment.colour()));
                 typeTitle.setText(segment.label());
-                typePercent.setText(AppstronautUtils.getNumberString(percent * 100, 1, false) + "%");
+                typePercent.setText(showValueAsPercent ? percentString : countString);
                 legendContainer.addView(legendSegment);
             }
             emptyTextTV.setVisibility(View.GONE);

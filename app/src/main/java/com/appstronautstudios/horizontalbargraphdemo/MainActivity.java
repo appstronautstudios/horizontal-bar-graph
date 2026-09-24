@@ -66,7 +66,13 @@ public class MainActivity extends AppCompatActivity {
         addGraphToContainer(testContainer, "Custom Colours", new HorizontalBarGraph(this, segments));
 
         // bar chart with custom colours and cutoff
-        addGraphToContainer(testContainer, "Custom Colours (Cutoff > 3)", new HorizontalBarGraph(this, segments, 3));
+        addGraphToContainer(testContainer, "Custom Colours (minimum 3)", new HorizontalBarGraph(this, segments, 3));
+
+        // bar chart with custom colours, percent value and percent in segments
+        addGraphToContainer(testContainer, "Custom Colours w/ numbers in graph ", new HorizontalBarGraph(this, segments, false, true, -1));
+
+        // bar chart with custom colours, percent value and percent in segments
+        addGraphToContainer(testContainer, "Custom Colours w/ Percent in Legend & graph ", new HorizontalBarGraph(this, segments, true, true, -1));
 
         // dot chart with default colours
         LinkedHashMap<String, Integer> fakeDefaultDotData = new LinkedHashMap<>();
@@ -75,6 +81,9 @@ public class MainActivity extends AppCompatActivity {
             fakeDefaultDotData.put(generateRandomWord(), new Random().nextInt(10));
         }
         addGraphToContainer(testContainer, "Dot Graph Default", new HorizontalDotGraph(this, fakeDefaultDotData));
+
+        // sorted
+        addGraphToContainer(testContainer, "Dot Graph Sorted", new HorizontalDotGraph(this, fakeDefaultDotData, true));
 
         // dot chart with default colours but limited range
         addGraphToContainer(testContainer, "Dot Graph Limited Range (0-5)", new HorizontalDotGraph(this, fakeDefaultDotData, 5, 0));
