@@ -69,10 +69,10 @@ public class MainActivity extends AppCompatActivity {
         addGraphToContainer(testContainer, "Custom Colours (minimum 3)", new HorizontalBarGraph(this, segments, 3));
 
         // bar chart with custom colours, percent value and percent in segments
-        addGraphToContainer(testContainer, "Custom Colours w/ numbers in graph ", new HorizontalBarGraph(this, segments, false, true, -1));
+        addGraphToContainer(testContainer, "Custom Colours w/ numbers in graph & legend", new HorizontalBarGraph(this, segments, true, true, -1));
 
         // bar chart with custom colours, percent value and percent in segments
-        addGraphToContainer(testContainer, "Custom Colours w/ Percent in Legend & graph ", new HorizontalBarGraph(this, segments, true, true, -1));
+        addGraphToContainer(testContainer, "Custom Colours w/ percent in graph & legend", new HorizontalBarGraph(this, segments, false, true, -1));
 
         // dot chart with default colours
         LinkedHashMap<String, Integer> fakeDefaultDotData = new LinkedHashMap<>();

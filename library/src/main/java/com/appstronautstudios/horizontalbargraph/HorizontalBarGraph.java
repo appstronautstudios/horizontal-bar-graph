@@ -61,13 +61,13 @@ public class HorizontalBarGraph extends LinearLayout {
         this(context, segments, false, false, valueMinimum);
     }
 
-    public HorizontalBarGraph(Context context, List<GraphSegment> segments, boolean showValueAsPercent, boolean showValueInSegment, int valueMinimum) {
+    public HorizontalBarGraph(Context context, List<GraphSegment> segments, boolean showValueAsNumber, boolean showValueInSegment, int valueMinimum) {
         super(context);
 
-        configureWithData(segments, showValueAsPercent, showValueInSegment, valueMinimum);
+        configureWithData(segments, showValueAsNumber, showValueInSegment, valueMinimum);
     }
 
-    private void configureWithData(List<GraphSegment> segments, boolean showValueAsPercent, boolean showValueInSegment, int valueMinimum) {
+    private void configureWithData(List<GraphSegment> segments, boolean showValueAsNumber, boolean showValueInSegment, int valueMinimum) {
         LayoutParams params = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
         LinearLayout container = (LinearLayout) inflate(getContext(), R.layout.view_horizontal_bar_breakdown, null);
         container.setLayoutParams(params);
@@ -117,7 +117,7 @@ public class HorizontalBarGraph extends LinearLayout {
                     barView.setLayoutParams(new TableRow.LayoutParams(0, TableRow.LayoutParams.MATCH_PARENT, percent));
                     barView.setBackground(new ColorDrawable(segment.colour()));
                     if (showValueInSegment) {
-                        barView.setText(showValueAsPercent ? percentString : countString);
+                        barView.setText(showValueAsNumber ? countString : percentString);
                     }
                     barContainer.addView(barView);
 
@@ -135,7 +135,7 @@ public class HorizontalBarGraph extends LinearLayout {
 
                 typeLegend.setImageDrawable(new ColorDrawable(segment.colour()));
                 typeTitle.setText(segment.label());
-                typePercent.setText(showValueAsPercent ? percentString : countString);
+                typePercent.setText(showValueAsNumber ? countString : percentString);
                 legendContainer.addView(legendSegment);
             }
             emptyTextTV.setVisibility(View.GONE);
