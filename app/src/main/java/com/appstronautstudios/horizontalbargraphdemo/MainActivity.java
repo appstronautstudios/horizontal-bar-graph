@@ -112,7 +112,6 @@ public class MainActivity extends AppCompatActivity {
         titleTv.setText(title);
         titleTv.setTextSize(18f);
         titleTv.setPadding(0, 0, 0, 16);
-        titleTv.setTextColor(Color.BLACK);
 
         innerLayout.addView(titleTv);
         innerLayout.addView(graphView);
