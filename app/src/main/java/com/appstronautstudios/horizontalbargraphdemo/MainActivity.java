@@ -75,21 +75,33 @@ public class MainActivity extends AppCompatActivity {
         addGraphToContainer(testContainer, "Custom Colours w/ percent in graph & legend", new HorizontalBarGraph(this, segments, false, true, -1));
 
         // dot chart with default colours
-        LinkedHashMap<String, Integer> fakeDefaultDotData = new LinkedHashMap<>();
+        ArrayList<String> fakeTitleData = new ArrayList<>();
+        LinkedHashMap<String, Integer> fakeDotData = new LinkedHashMap<>();
         int dotNumColours = new Random().nextInt(10) + 10;
         for (int j = 0; j < dotNumColours; j++) {
-            fakeDefaultDotData.put(generateRandomWord(), new Random().nextInt(10));
+            String randomWord = generateRandomWord();
+            fakeTitleData.add(randomWord);
+            fakeDotData.put(randomWord, new Random().nextInt(10));
+
         }
-        addGraphToContainer(testContainer, "Dot Graph Default", new HorizontalDotGraph(this, fakeDefaultDotData));
+
+        // dot chart with default colours
+        addGraphToContainer(testContainer, "Default", new HorizontalDotGraph(this, fakeDotData));
 
         // sorted
-        addGraphToContainer(testContainer, "Dot Graph Sorted", new HorizontalDotGraph(this, fakeDefaultDotData, true));
+        addGraphToContainer(testContainer, "Sorted", new HorizontalDotGraph(this, fakeDotData, true));
 
-        // dot chart with default colours but limited range
-        addGraphToContainer(testContainer, "Dot Graph Limited Range (0-5)", new HorizontalDotGraph(this, fakeDefaultDotData, 5, 0));
+        // sorted with custom colours
+        addGraphToContainer(testContainer, "Sorted, Custom Colours", new HorizontalDotGraph(this, fakeDotData, true, Color.MAGENTA, Color.CYAN));
 
-        // dot chart with default colours but limited range and reversed best
-        addGraphToContainer(testContainer, "Dot Graph Limited Range Reversed (5-0)", new HorizontalDotGraph(this, fakeDefaultDotData, 0, 5));
+        // default colours but limited range
+        addGraphToContainer(testContainer, "Limited Range (0worst -> 5+best)", new HorizontalDotGraph(this, fakeDotData, false, Color.RED, Color.GREEN, 5, 0));
+
+        // custom colours, sorted by value, limited range and reversed best
+        addGraphToContainer(testContainer, "Sorted, Custom Colours, Limited Range, Reversed  (5+worst -> 0best)", new HorizontalDotGraph(this, fakeDotData, true, Color.parseColor("#FF9800"), Color.parseColor("#795548"), 0, 5));
+
+        // no dots
+        addGraphToContainer(testContainer, "No dots", new HorizontalDotGraph(this, fakeTitleData));
     }
 
     private void addGraphToContainer(LinearLayout container, String title, View graphView) {

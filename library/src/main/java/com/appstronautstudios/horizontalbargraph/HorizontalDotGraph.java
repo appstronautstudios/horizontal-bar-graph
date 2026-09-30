@@ -7,6 +7,8 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.annotation.ColorInt;
+
 import com.appstronautstudios.generalutils.Boxer;
 
 import java.util.ArrayList;
@@ -28,17 +30,21 @@ public class HorizontalDotGraph extends LinearLayout {
     }
 
     public HorizontalDotGraph(Context context, HashMap<String, Integer> dotCounts, boolean sortByValue) {
-        this(context, dotCounts, getBestValue(dotCounts), getWorstValue(dotCounts), sortByValue);
+        this(context, dotCounts, sortByValue, Color.RED, Color.GREEN);
     }
 
-    public HorizontalDotGraph(Context context, HashMap<String, Integer> dotCounts, int dotBest, int dotWorst) {
-        this(context, dotCounts, dotBest, dotWorst, false);
+    public HorizontalDotGraph(Context context, HashMap<String, Integer> dotCounts, boolean sortByValue, @ColorInt int startColor, @ColorInt int endColor) {
+        this(context, dotCounts, sortByValue, startColor, endColor, getBestValue(dotCounts), getWorstValue(dotCounts));
     }
 
-    public HorizontalDotGraph(Context context, HashMap<String, Integer> dotCounts, int dotBest, int dotWorst, boolean sortByValue) {
+    public HorizontalDotGraph(Context context, HashMap<String, Integer> dotCounts, boolean sortByValue, @ColorInt int startColor, @ColorInt int endColor, int dotBest, int dotWorst) {
         super(context);
+        configureWithData(dotCounts, dotBest, dotWorst, sortByValue, startColor, endColor);
+    }
 
-        configureWithData(dotCounts, dotBest, dotWorst, sortByValue);
+    public HorizontalDotGraph(Context context, List<String> titles) {
+        super(context);
+        configureWithTitles(titles);
     }
 
     private static int getBestValue(HashMap<String, Integer> dotCounts) {
@@ -59,9 +65,9 @@ public class HorizontalDotGraph extends LinearLayout {
         return worstValue;
     }
 
-    private void configureWithData(HashMap<String, Integer> dotCounts, int dotBest, int dotWorst, boolean sort) {
+    private void configureWithData(HashMap<String, Integer> dotCounts, int dotBest, int dotWorst, boolean sort, @ColorInt int startColor, @ColorInt int endColor) {
         // 1. Generate the base rainbow gradient
-        int[] colours = HBGUtils.generateRainbowGradient(Color.RED, Color.GREEN, Math.abs(dotBest - dotWorst) + 1);
+        int[] colours = HBGUtils.generateRainbowGradient(startColor, endColor, Math.abs(dotBest - dotWorst) + 1);
 
         // 2. Handle the dotBest < dotWorst logic (Reversing the rainbow)
         int[] finalColours;
@@ -126,6 +132,36 @@ public class HorizontalDotGraph extends LinearLayout {
 
             typeTitle.setText(index + ". " + segment.label());
             typeValue.setText(String.valueOf(segment.value()));
+
+            index++;
+            container.addView(legendSegment);
+        }
+    }
+
+    private void configureWithTitles(List<String> titles) {
+        LayoutParams params = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+        LinearLayout container = (LinearLayout) inflate(getContext(), R.layout.view_horizontal_dot_breakdown, null);
+        container.setLayoutParams(params);
+
+        TextView emptyTextTV = container.findViewById(R.id.no_data_tv);
+        addView(container);
+
+        if (titles == null || titles.isEmpty()) {
+            emptyTextTV.setVisibility(View.VISIBLE);
+        } else {
+            emptyTextTV.setVisibility(View.GONE);
+        }
+
+        int index = 1;
+        for (String title : titles) {
+            View legendSegment = inflate(getContext(), R.layout.view_type_dot_cell, null);
+            CircleImageView typeLegend = legendSegment.findViewById(R.id.type_legend);
+            TextView typeTitle = legendSegment.findViewById(R.id.type_title);
+            TextView typeValue = legendSegment.findViewById(R.id.type_value);
+
+            typeLegend.setVisibility(View.GONE);
+            typeValue.setVisibility(View.GONE);
+            typeTitle.setText(index + ". " + title);
 
             index++;
             container.addView(legendSegment);
