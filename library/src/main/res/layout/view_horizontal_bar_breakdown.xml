@@ -21,11 +21,10 @@
         android:id="@+id/no_data_tv"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="26dp"
+        android:layout_margin="@dimen/hbg_margin_triple"
         android:gravity="center_horizontal"
-        android:text="No chart data available."
+        android:text="@string/no_chart_data_available"
         android:textAlignment="center"
         android:textColor="@android:color/holo_orange_dark"
-        android:textSize="@dimen/hbg_text_size_small"
-        android:textStyle="bold" />
+        android:textSize="@dimen/hbg_text_size_small" />
 </LinearLayout>

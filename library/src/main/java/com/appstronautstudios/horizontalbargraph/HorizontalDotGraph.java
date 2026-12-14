@@ -22,7 +22,7 @@ import de.hdodenhof.circleimageview.CircleImageView;
 public class HorizontalDotGraph extends LinearLayout {
 
     public HorizontalDotGraph(Context context) {
-        super(context);
+        this(context, new HashMap<>());
     }
 
     public HorizontalDotGraph(Context context, HashMap<String, Integer> dotCounts) {

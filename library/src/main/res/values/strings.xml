@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">HorizontalBarGraph</string>
+    <string name="no_chart_data_available">No chart data available.</string>
 </resources>

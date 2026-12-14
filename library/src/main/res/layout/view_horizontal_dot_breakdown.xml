@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical">
@@ -11,9 +10,8 @@
         android:layout_height="wrap_content"
         android:layout_margin="@dimen/hbg_margin_triple"
         android:gravity="center_horizontal"
+        android:text="@string/no_chart_data_available"
         android:textAlignment="center"
         android:textColor="@android:color/holo_orange_dark"
-        android:textSize="@dimen/hbg_text_size_small"
-        android:textStyle="bold"
-        tools:text="No chart data available." />
+        android:textSize="@dimen/hbg_text_size_small" />
 </LinearLayout>

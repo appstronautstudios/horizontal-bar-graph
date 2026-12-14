@@ -23,7 +23,16 @@ public class HBGUtils {
      * @return - array of colour ints that smoothly blend between the start and end colour
      */
     public static int[] generateGradient(int startColor, int endColor, int steps) {
+        // return empty array when no steps
+        if (steps <= 0) {
+            return new int[0];
+        }
         int[] colours = new int[steps];
+        // return an array of just the start colour if steps is exactly 1 (to prevent divide by zero)
+        if (steps == 1) {
+            colours[0] = startColor;
+            return colours;
+        }
         for (int i = 0; i < steps; i++) {
             float ratio = (float) i / (steps - 1);
             colours[i] = ColorUtils.blendARGB(startColor, endColor, ratio);
@@ -38,7 +47,16 @@ public class HBGUtils {
      * @return - array of colour ints that rainbow blend between the start and end colour
      */
     public static int[] generateRainbowGradient(int startColor, int endColor, int steps) {
+        // return empty array when no steps
+        if (steps <= 0) {
+            return new int[0];
+        }
         int[] colours = new int[steps];
+        // return an array of just the start colour if steps is exactly 1 (to prevent divide by zero)
+        if (steps == 1) {
+            colours[0] = startColor;
+            return colours;
+        }
 
         float[] startHSV = new float[3];
         float[] endHSV = new float[3];

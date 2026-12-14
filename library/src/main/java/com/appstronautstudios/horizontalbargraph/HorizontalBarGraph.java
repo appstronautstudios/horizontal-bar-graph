@@ -22,7 +22,7 @@ import de.hdodenhof.circleimageview.CircleImageView;
 public class HorizontalBarGraph extends LinearLayout {
 
     public HorizontalBarGraph(Context context) {
-        super(context);
+        this(context, new HashMap<>());
     }
 
     /**

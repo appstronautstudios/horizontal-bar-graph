@@ -16,6 +16,7 @@ import com.appstronautstudios.horizontalbargraph.HorizontalDotGraph;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Random;
 
@@ -74,6 +75,8 @@ public class MainActivity extends AppCompatActivity {
         // bar chart with custom colours, percent value and percent in segments
         addGraphToContainer(testContainer, "Custom Colours w/ percent in graph & legend", new HorizontalBarGraph(this, segments, false, true, -1));
 
+        addGraphToContainer(testContainer, "No Data", new HorizontalBarGraph(this, new HashMap<>()));
+
         // dot chart with default colours
         ArrayList<String> fakeTitleData = new ArrayList<>();
         LinkedHashMap<String, Integer> fakeDotData = new LinkedHashMap<>();
@@ -102,6 +105,8 @@ public class MainActivity extends AppCompatActivity {
 
         // no dots
         addGraphToContainer(testContainer, "No dots", new HorizontalDotGraph(this, fakeTitleData));
+
+        addGraphToContainer(testContainer, "No data", new HorizontalDotGraph(this, new HashMap<>()));
     }
 
     private void addGraphToContainer(LinearLayout container, String title, View graphView) {
