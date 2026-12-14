@@ -75,7 +75,13 @@ public class MainActivity extends AppCompatActivity {
         // bar chart with custom colours, percent value and percent in segments
         addGraphToContainer(testContainer, "Custom Colours w/ percent in graph & legend", new HorizontalBarGraph(this, segments, false, true, -1));
 
-        addGraphToContainer(testContainer, "No Data", new HorizontalBarGraph(this, new HashMap<>()));
+        addGraphToContainer(testContainer, "No Data", new HorizontalBarGraph(this));
+
+        addGraphToContainer(testContainer, "Empty Data", new HorizontalBarGraph(this, new HashMap<>()));
+
+        HashMap<String, Integer> singleBarData = new HashMap<>();
+        singleBarData.put(generateRandomWord(), 5);
+        addGraphToContainer(testContainer, "Exactly One Data Point", new HorizontalBarGraph(this, singleBarData));
 
         // dot chart with default colours
         ArrayList<String> fakeTitleData = new ArrayList<>();
@@ -106,7 +112,13 @@ public class MainActivity extends AppCompatActivity {
         // no dots
         addGraphToContainer(testContainer, "No dots", new HorizontalDotGraph(this, fakeTitleData));
 
-        addGraphToContainer(testContainer, "No data", new HorizontalDotGraph(this, new HashMap<>()));
+        addGraphToContainer(testContainer, "No data", new HorizontalDotGraph(this));
+
+        addGraphToContainer(testContainer, "Empty data", new HorizontalDotGraph(this, new HashMap<>()));
+
+        HashMap<String, Integer> singleDotData = new HashMap<>();
+        singleDotData.put(generateRandomWord(), 5);
+        addGraphToContainer(testContainer, "Exactly One Data Point", new HorizontalDotGraph(this, singleDotData));
     }
 
     private void addGraphToContainer(LinearLayout container, String title, View graphView) {
